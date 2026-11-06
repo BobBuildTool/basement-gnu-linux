@@ -1,0 +1,17 @@
+inherit: [make]
+
+metaEnvironment:
+    PKG_VERSION: "1.2.1"
+    PKG_LICENSE: "GPL-2.0-only"
+
+checkoutSCM:
+    scm: url
+    url: ${GITHUB_MIRROR}/felipec/sharness/archive/refs/tags/v${PKG_VERSION}.tar.gz
+    digestSHA256: 94d6f94f2199745e0e1a50e5bb3cc12edcac2177e1d410278652ba7a0a3a90ec
+    stripComponents: 1
+
+buildScript: |
+    makeParallel -C "$1" install prefix=/usr DESTDIR="$PWD/install"
+
+packageScript: |
+    cp -a "$1/install/." .
