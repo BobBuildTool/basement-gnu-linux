@@ -1,7 +1,7 @@
 inherit: [autotools]
 
 metaEnvironment:
-    PKG_VERSION: "2.2.16"
+    PKG_VERSION: "2.5.1"
     PKG_LICENSE: "GPL-2.0-or-later"
 
 depends:
@@ -16,7 +16,7 @@ depends:
 checkoutSCM:
     scm: url
     url: http://ftp.mutt.org/pub/mutt/mutt-${PKG_VERSION}.tar.gz
-    digestSHA256: "1d3109a743ad8b25eef97109b2bdb465db7837d0a8d211cd388be1b6faac3f32"
+    digestSHA256: "7df614ae6d25053d864840d62eacfc2c3bab6455c402f7c31a8453443a76a034"
     stripComponents: 1
 
 buildTools: [host-toolchain, perl]
