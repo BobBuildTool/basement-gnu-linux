@@ -1,0 +1,53 @@
+inherit: [autotools]
+
+metaEnvironment:
+    PKG_VERSION: "9.2.1617"
+    PKG_LICENSE: "Vim"
+
+depends:
+    - libs::ncurses-dev
+
+    - use: []
+      depends:
+          - libs::ncurses-tgt
+
+checkoutSCM:
+    scm: url
+    url: ${GITHUB_MIRROR}/vim/vim/archive/refs/tags/v${PKG_VERSION}.tar.gz
+    digestSHA256: "71f506d3685afd81a5a91438d5779e9ae1925655e274ffe5516d00a65e13daab"
+    stripComponents: 1
+
+buildScript: |
+    # Vim does not support out of tree builds.
+    mkdir -p build
+    rsync -a $1/ build/
+
+    # Results of run time tests that fail when cross compiling
+    export vim_cv_getcwd_broken=no
+    export vim_cv_memmove_handles_overlap=yes
+    export vim_cv_stat_ignores_slash=no
+    export vim_cv_terminfo=yes
+    export vim_cv_tgetent=zero
+    export vim_cv_timer_create_works=yes
+    export vim_cv_toupper_broken=no
+
+    # Vim strips the binaries by itself when installing them.
+    autotoolsBuild -O STRIP=true $PWD/build \
+        --with-features=huge \
+        --with-tlib=tinfow \
+        --with-compiledby=bob \
+        --without-local-dir \
+        --without-wayland \
+        --without-x \
+        --enable-gui=no \
+        --disable-acl \
+        --disable-canberra \
+        --disable-gpm \
+        --disable-libsodium \
+        --disable-nls \
+        --disable-selinux
+
+packageScript: |
+    autotoolsPackageTgt
+
+provideDeps: ["*-tgt"]
