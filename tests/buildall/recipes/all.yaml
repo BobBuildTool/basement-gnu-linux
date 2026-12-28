@@ -254,6 +254,7 @@ depends:
     - utils::usbutils
     - utils::qpdf
     - utils::valgrind
+    - utils::vim
     - utils::xorriso
     - utils::xxd
 
