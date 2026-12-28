@@ -5,11 +5,13 @@ metaEnvironment:
     PKG_LICENSE: "GPL-2.0-or-later"
 
 depends:
+    - libs::gsasl-dev
     - libs::ncurses-dev
     - libs::openssl-dev
 
     - use: []
       depends:
+          - libs::gsasl-tgt
           - libs::ncurses-tgt
           - libs::openssl-tgt
 
@@ -21,7 +23,14 @@ checkoutSCM:
 
 buildTools: [host-toolchain, perl]
 buildScript: |
-    autotoolsBuild $1 --with-mailpath=/var/mail
+    autotoolsBuild $1 \
+        --with-mailpath=/var/mail \
+        --enable-imap \
+        --enable-smtp \
+        --with-ssl \
+        --with-gsasl
 
 packageScript: |
     autotoolsPackageTgt
+
+provideDeps: [ "*-tgt" ]
