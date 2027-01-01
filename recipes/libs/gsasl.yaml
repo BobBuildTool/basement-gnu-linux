@@ -1,0 +1,42 @@
+inherit: [autotools, autoconf]
+
+metaEnvironment:
+    PKG_VERSION: "2.2.5"
+    PKG_LICENSE: "LGPL-2.1-or-later"
+
+checkoutSCM:
+    scm: url
+    url: ${GNU_MIRROR}/gsasl/gsasl-${PKG_VERSION}.tar.gz
+    digestSHA256: "df945124890583b92d7d3b9703f2cfa9a7ee6c48118352a4009b5165f6216dbe"
+    stripComponents: 1
+
+buildScript: |
+    # Only libtool must be updated, to build a shared library. The release has
+    # all gettext and gtk-doc files. Those of autopoint do not fit to gnulib.
+    export AUTOPOINT=true GTKDOCIZE=true
+    # The manual is not packaged.
+    export MAKEINFO=true
+
+    # Do not pick up optional libraries by accident.
+    autotoolsBuild -s $1 \
+        --disable-nls \
+        --without-stringprep \
+        --without-gnutls \
+        --without-libntlm-prefix \
+        --with-gssapi-impl=no
+
+multiPackage:
+    dev:
+        packageScript: autotoolsPackageDev
+
+    tgt:
+        packageScript: autotoolsPackageLib
+
+    bin:
+        metaEnvironment:
+            PKG_LICENSE: "GPL-3.0-or-later"
+        depends:
+            - name: libs::gsasl-tgt
+              use: []
+        packageScript: autotoolsPackageBin
+        provideDeps: [ "*-tgt" ]
